@@ -1,0 +1,139 @@
+// This is your Prisma schema file
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  username      String   @unique
+  email         String   @unique
+  passwordHash  String
+  avatar        String?
+  bio           String?
+  
+  // Stats
+  elo           Int      @default(1000)
+  totalMatches  Int      @default(0)
+  wins          Int      @default(0)
+  losses        Int      @default(0)
+  winStreak     Int      @default(0)
+  maxWinStreak  Int      @default(0)
+  
+  // Rank tier: BRONZE | SILVER | GOLD | PLATINUM | DIAMOND | MASTER
+  rank          String   @default("BRONZE")
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  matchesAsPlayer1  Match[]  @relation("Player1Matches")
+  matchesAsPlayer2  Match[]  @relation("Player2Matches")
+  spectatedMatches  MatchSpectator[]
+  
+  @@map("users")
+}
+
+model Match {
+  id            String   @id @default(cuid())
+  roomCode      String   @unique
+  
+  player1Id     String
+  player2Id     String?
+  winnerId      String?
+  
+  player1       User     @relation("Player1Matches", fields: [player1Id], references: [id])
+  player2       User?    @relation("Player2Matches", fields: [player2Id], references: [id])
+  
+  // Config
+  difficulty    String   // EASY | MEDIUM | HARD
+  topics        String[] // e.g. ["arrays", "dp", "graphs"]
+  durationSecs  Int      // 600, 1200, 1800
+  
+  // Problem
+  problemId     String?
+  problemTitle  String?
+  problemSlug   String?
+  
+  // Status
+  status        String   @default("WAITING")
+  // WAITING | READY | ACTIVE | COMPLETED | ABANDONED
+
+  startedAt     DateTime?
+  endedAt       DateTime?
+  createdAt     DateTime @default(now())
+  
+  // Results (JSON stored as string arrays)
+  player1Score  Float?
+  player2Score  Float?
+  
+  player1TestsPassed  Int?
+  player2TestsPassed  Int?
+  player1TotalTests   Int?
+  player2TotalTests   Int?
+  
+  player1TimeMs       Int?   // Time to solve in ms (0 = DNF)
+  player2TimeMs       Int?
+  
+  player1ClashScore   Float?
+  player2ClashScore   Float?
+  
+  spectators    MatchSpectator[]
+  
+  @@map("matches")
+}
+
+model MatchSpectator {
+  id       String @id @default(cuid())
+  matchId  String
+  userId   String
+  joinedAt DateTime @default(now())
+  
+  match    Match  @relation(fields: [matchId], references: [id])
+  user     User   @relation(fields: [userId], references: [id])
+  
+  @@unique([matchId, userId])
+  @@map("match_spectators")
+}
+
+model Problem {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  description String   @db.Text
+  difficulty  String   // EASY | MEDIUM | HARD
+  topics      String[]
+  
+  examples    Json     // Array of {input, output, explanation}
+  constraints String[]
+  
+  // Hidden test cases (stored as JSON)
+  testCases   Json     // Array of {input, expectedOutput}
+  
+  starterCode Json     // { javascript: string, python: string, java: string, cpp: string }
+  
+  timeLimitMs Int      @default(2000)
+  memoryLimitMb Int   @default(256)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("problems")
+}
+
+model GlobalRanking {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  username  String
+  avatar    String?
+  elo       Int
+  wins      Int
+  losses    Int
+  rank      String
+  updatedAt DateTime @updatedAt
+  
+  @@map("global_rankings")
+}

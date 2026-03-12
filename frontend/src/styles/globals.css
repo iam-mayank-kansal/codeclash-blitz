@@ -1,0 +1,135 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;600;700;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Base ─────────────────────────────────────────────────────────────────── */
+:root {
+  --cyber-blue:    #00d4ff;
+  --cyber-pink:    #ff2d78;
+  --cyber-green:   #00ff88;
+  --cyber-yellow:  #ffe600;
+  --cyber-purple:  #9b59ff;
+  --cyber-bg:      #0a0a0f;
+  --cyber-surface: #12121a;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--cyber-bg);
+  color: #e0e0f0;
+  font-family: 'Rajdhani', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Scrollbar ──────────────────────────────────────────────────────────── */
+::-webkit-scrollbar       { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--cyber-surface); }
+::-webkit-scrollbar-thumb { background: var(--cyber-blue); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #00aacc; }
+
+/* ── Utilities ─────────────────────────────────────────────────────────── */
+@layer utilities {
+  .text-glow-blue  { text-shadow: 0 0 10px var(--cyber-blue), 0 0 20px var(--cyber-blue); }
+  .text-glow-pink  { text-shadow: 0 0 10px var(--cyber-pink), 0 0 20px var(--cyber-pink); }
+  .text-glow-green { text-shadow: 0 0 10px var(--cyber-green), 0 0 20px var(--cyber-green); }
+
+  .border-glow-blue  { box-shadow: 0 0 8px var(--cyber-blue),  0 0 16px rgba(0, 212, 255, 0.3); }
+  .border-glow-pink  { box-shadow: 0 0 8px var(--cyber-pink),  0 0 16px rgba(255, 45, 120, 0.3); }
+  .border-glow-green { box-shadow: 0 0 8px var(--cyber-green), 0 0 16px rgba(0, 255, 136, 0.3); }
+
+  .clip-corner {
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  }
+
+  .clip-corner-lg {
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+  }
+
+  .bg-scanline {
+    background-image: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0, 212, 255, 0.015) 2px,
+      rgba(0, 212, 255, 0.015) 4px
+    );
+  }
+
+  .font-display { font-family: 'Rajdhani', sans-serif; }
+  .font-orbitron { font-family: 'Orbitron', sans-serif; }
+  .font-mono    { font-family: 'JetBrains Mono', monospace; }
+}
+
+/* ── Components ────────────────────────────────────────────────────────── */
+@layer components {
+  .cyber-card {
+    @apply bg-cyber-surface border border-cyber-border rounded-sm relative overflow-hidden;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  }
+
+  .cyber-btn-blue {
+    @apply relative px-6 py-2.5 font-display font-semibold tracking-wider uppercase text-sm
+           bg-transparent border border-cyber-blue text-cyber-blue
+           transition-all duration-200
+           hover:bg-cyber-blue hover:text-cyber-bg hover:shadow-[0_0_20px_rgba(0,212,255,0.6)]
+           active:scale-95 clip-corner;
+  }
+
+  .cyber-btn-pink {
+    @apply relative px-6 py-2.5 font-display font-semibold tracking-wider uppercase text-sm
+           bg-transparent border border-cyber-pink text-cyber-pink
+           transition-all duration-200
+           hover:bg-cyber-pink hover:text-white hover:shadow-[0_0_20px_rgba(255,45,120,0.6)]
+           active:scale-95 clip-corner;
+  }
+
+  .cyber-btn-green {
+    @apply relative px-6 py-2.5 font-display font-semibold tracking-wider uppercase text-sm
+           bg-transparent border border-cyber-green text-cyber-green
+           transition-all duration-200
+           hover:bg-cyber-green hover:text-cyber-bg hover:shadow-[0_0_20px_rgba(0,255,136,0.6)]
+           active:scale-95 clip-corner;
+  }
+
+  .cyber-input {
+    @apply w-full bg-cyber-bg border border-cyber-border text-white px-4 py-2.5
+           font-mono text-sm
+           focus:outline-none focus:border-cyber-blue focus:shadow-[0_0_10px_rgba(0,212,255,0.3)]
+           placeholder:text-gray-600 transition-all duration-200;
+  }
+
+  .hud-label {
+    @apply text-xs uppercase tracking-[0.2em] font-semibold text-gray-500 font-display;
+  }
+
+  .rank-badge {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 text-xs font-bold uppercase tracking-wider clip-corner;
+  }
+}
+
+/* ── Monaco Editor overrides ─────────────────────────────────────────── */
+.monaco-editor {
+  background: transparent !important;
+}
+
+.monaco-editor .margin {
+  background: #0e0e18 !important;
+}
+
+/* ── Selection ───────────────────────────────────────────────────────── */
+::selection {
+  background: rgba(0, 212, 255, 0.25);
+  color: white;
+}
